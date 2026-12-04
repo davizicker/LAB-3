@@ -1,5 +1,4 @@
-// Preencha com os dados do seu projeto Supabase
-// (Supabase > Project Settings > API > Project URL / anon public key).
-// A chave "anon" é pública por definição: a segurança é garantida pelo RLS do banco.
-export const SUPABASE_URL = 'https://SEU-PROJETO.supabase.co';
-export const SUPABASE_ANON_KEY = 'SUA-CHAVE-ANON-PUBLICA';
+// Dados do projeto Supabase.
+// A chave publishable é pública: a segurança é feita pelo RLS do banco.
+export const SUPABASE_URL = 'https://xofrdbvusjqhxkwzaypc.supabase.co';
+export const SUPABASE_ANON_KEY = 'sb_publishable_hvzJfFq1WC0ItxrqjSZ7Wg_6icr2ZDM';
