@@ -1,0 +1,51 @@
+@startuml arquitetura
+!pragma layout smetana
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam packageBackgroundColor #F7FAFE
+skinparam packageBorderColor #1F4E8C
+
+actor "Aluno / Professor /\nSecretaria" as U
+
+package "Navegador (front-end estático)" {
+  package "View — HTML5 + Bootstrap 5" as V {
+    [index.html\n(login)] as P0
+    [aluno.html] as P1
+    [professor.html] as P2
+    [secretaria.html] as P3
+  }
+  package "Controller — js/pages" as C {
+    [login.js] as C0
+    [aluno.js] as C1
+    [professor.js] as C2
+    [secretaria.js] as C3
+  }
+  package "Model — js/models" as M {
+    [Usuario / Aluno /\nProfessor / Secretaria] as M1
+    [Curso / Curriculo /\nPeriodoMatricula] as M2
+    [Disciplina / Matricula /\nCobranca] as M3
+  }
+  package "Services — js/services" as S {
+    [AuthService] as S1
+    [SistemaCobrancas] as S2
+  }
+  [supabaseClient.js\n(supabase-js)] as SB
+}
+
+cloud "Supabase (BaaS)" {
+  [Supabase Auth\n(login e senha)] as AUTH
+  [API REST\n(PostgREST)] as REST
+  database "PostgreSQL\n tabelas + RLS +\n funções RPC" as DB
+}
+
+U --> V
+V --> C
+C --> M
+C --> S
+M --> SB
+S --> SB
+SB --> AUTH : HTTPS / JWT
+SB --> REST : HTTPS / JWT
+REST --> DB
+AUTH --> DB : trigger cria\nperfil
+@enduml

@@ -1,0 +1,116 @@
+:root {
+  --sm-primaria: #1f4e8c;
+  --sm-primaria-escura: #163a69;
+  --sm-fundo: #f3f6fb;
+}
+
+body {
+  background: var(--sm-fundo);
+  min-height: 100vh;
+}
+
+body.carregando main {
+  visibility: hidden;
+}
+
+.navbar-sismat {
+  background: linear-gradient(90deg, var(--sm-primaria-escura), var(--sm-primaria));
+}
+
+.navbar-brand .bi {
+  font-size: 1.4rem;
+}
+
+/* Login */
+.login-wrapper {
+  min-height: 100vh;
+  background: radial-gradient(circle at top left, #2f6dbd 0, var(--sm-primaria-escura) 55%, #0e2647 100%);
+}
+
+.login-card {
+  max-width: 420px;
+  border: 0;
+  border-radius: 1rem;
+}
+
+.login-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sm-primaria);
+  color: #fff;
+  font-size: 2rem;
+}
+
+/* Cards e tabelas */
+.card {
+  border: 0;
+  box-shadow: 0 1px 3px rgba(16, 38, 71, 0.08), 0 4px 14px rgba(16, 38, 71, 0.05);
+}
+
+.card-indicador .icone {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+}
+
+.table > :not(caption) > * > * {
+  vertical-align: middle;
+}
+
+.table thead th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #5c6b80;
+  white-space: nowrap;
+}
+
+.vagas {
+  min-width: 130px;
+}
+
+.vagas .progress {
+  height: 8px;
+}
+
+.nav-tabs .nav-link {
+  color: #4a5a70;
+}
+
+.nav-tabs .nav-link.active {
+  font-weight: 600;
+  color: var(--sm-primaria);
+}
+
+.disciplina-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.disciplina-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(16, 38, 71, 0.12);
+}
+
+footer {
+  font-size: 0.85rem;
+}
+
+@media print {
+  .navbar, .no-print, footer, .modal-backdrop, .toast-container { display: none !important; }
+  body { background: #fff; }
+  .card { box-shadow: none; }
+  /* ao imprimir com um modal aberto (lista de alunos), imprime só o modal */
+  body.modal-open main { display: none !important; }
+  body.modal-open .modal { position: static; display: block !important; overflow: visible; }
+  body.modal-open .modal-dialog { max-width: 100%; margin: 0; }
+  body.modal-open .modal-content { border: 0; }
+  body.modal-open .modal-dialog-scrollable .modal-body { overflow: visible; }
+}

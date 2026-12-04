@@ -1,0 +1,30 @@
+@startuml sequencia-matricula
+skinparam shadowing false
+skinparam sequenceParticipantBorderColor #1F4E8C
+skinparam sequenceParticipantBackgroundColor #EAF1FB
+skinparam sequenceLifeLineBorderColor #1F4E8C
+autonumber
+
+actor Aluno as A
+participant "aluno.js\n(Controller)" as C
+participant "Aluno\n(Model)" as M
+participant "SistemaCobrancas" as SC
+database "Supabase\n(PostgreSQL)" as DB
+
+A -> C : clica "Obrigatória" / "Optativa"
+C -> M : matricular(disciplina, tipo)
+M -> M : validarMatricula()\n(limite 4+2, vagas, duplicidade)
+alt regra violada
+  M --> C : Error(mensagem)
+  C --> A : toast de erro
+else válido
+  M -> DB : rpc("matricular")
+  DB -> DB : verifica período aberto,\nstatus ABERTA, < 60 alunos,\nlimite por tipo (com lock)
+  DB --> M : matrícula criada
+  M -> SC : notificar(periodoId)
+  SC -> DB : rpc("notificar_cobranca")
+  DB --> SC : cobrança (qtd, valor)
+  M --> C : Matricula
+  C --> A : toast de sucesso + atualiza tela
+end
+@enduml

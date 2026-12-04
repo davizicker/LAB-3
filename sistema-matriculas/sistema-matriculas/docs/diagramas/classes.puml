@@ -1,0 +1,158 @@
+@startuml classes
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #1F4E8C
+skinparam classHeaderBackgroundColor #EAF1FB
+hide empty members
+
+abstract class Usuario {
+  + id : UUID
+  + nome : String
+  + email : String
+  + tipo : String
+  + matricula : String
+  + cursoId : int
+  + paginaInicial() : String
+}
+
+class Aluno {
+  + {static} MAX_OBRIGATORIAS : int = 4
+  + {static} MAX_OPTATIVAS : int = 2
+  + listarMatriculas() : Matricula[]
+  + contarPorTipo(matriculas, periodoId) : Map
+  + validarMatricula(disciplina, tipo, matriculas) : void
+  + matricular(disciplina, tipo) : Matricula
+  + cancelarMatricula(matricula) : Matricula
+  + listarCobrancas() : Cobranca[]
+}
+
+class Professor {
+  + listarDisciplinas() : Disciplina[]
+  + listarAlunos(disciplina) : Aluno[]
+}
+
+class Secretaria {
+  + listarUsuarios(tipo) : Usuario[]
+  + cadastrarUsuario(dados) : UUID
+  + atualizarUsuario(id, dados) : void
+  + gerarCurriculo(cursoId, periodoId) : Curriculo
+  + encerrarPeriodo(periodo) : Resumo
+  + listarCobrancas() : Cobranca[]
+}
+
+class Curso {
+  + id : int
+  + nome : String
+  + creditos : int
+  + {static} listar() : Curso[]
+  + salvar() : Curso
+  + excluir() : void
+}
+
+class PeriodoMatricula {
+  + id : int
+  + semestre : String
+  + dataInicio : Date
+  + dataFim : Date
+  + encerrado : boolean
+  + estaAberto() : boolean
+  + {static} listar() : PeriodoMatricula[]
+  + {static} buscarAbertos() : PeriodoMatricula[]
+  + salvar() : PeriodoMatricula
+  + excluir() : void
+}
+
+class Curriculo {
+  + id : int
+  + cursoId : int
+  + periodoId : int
+  + disciplinas : Disciplina[]
+  + {static} listar() : Curriculo[]
+  + salvar() : Curriculo
+  + excluir() : void
+}
+
+class Disciplina {
+  + {static} MAX_ALUNOS : int = 60
+  + {static} MIN_ALUNOS : int = 3
+  + id : int
+  + codigo : String
+  + nome : String
+  + creditos : int
+  + valor : decimal
+  + status : StatusDisciplina
+  + qtdMatriculados : int
+  + vagasRestantes() : int
+  + estaLotada() : boolean
+  + aceitaMatriculas() : boolean
+  + atingiuMinimo() : boolean
+  + {static} listar(filtros) : Disciplina[]
+  + salvar() : Disciplina
+  + excluir() : void
+  + listarAlunos() : Aluno[]
+}
+
+class Matricula {
+  + id : int
+  + tipo : TipoMatricula
+  + status : StatusMatricula
+  + dataMatricula : Date
+  + canceladaEm : Date
+  + estaAtiva() : boolean
+}
+
+class Cobranca {
+  + id : int
+  + qtdDisciplinas : int
+  + valorTotal : decimal
+  + notificadoEm : Date
+}
+
+class SistemaCobrancas <<interface externa>> {
+  + {static} notificar(periodoId) : Cobranca
+  + {static} listar(filtro) : Cobranca[]
+}
+
+class AuthService <<service>> {
+  + {static} login(email, senha) : Usuario
+  + {static} logout() : void
+  + {static} usuarioAtual() : Usuario
+  + {static} protegerPagina(tipo) : Usuario
+}
+
+enum TipoMatricula {
+  OBRIGATORIA
+  OPTATIVA
+}
+enum StatusDisciplina {
+  ABERTA
+  ATIVA
+  CANCELADA
+}
+enum StatusMatricula {
+  ATIVA
+  CANCELADA
+}
+
+Usuario <|-- Aluno
+Usuario <|-- Professor
+Usuario <|-- Secretaria
+
+Curso "1" *-- "0..*" Curriculo : possui >
+PeriodoMatricula "1" -- "0..*" Curriculo : semestre >
+Curriculo "1" *-- "1..*" Disciplina : contém >
+Professor "0..1" -- "0..*" Disciplina : leciona >
+Aluno "0..*" --> "0..1" Curso : cursa >
+Aluno "1" -- "0..6" Matricula : realiza >
+Disciplina "1" -- "0..60" Matricula : recebe >
+Aluno "1" -- "0..*" Cobranca
+PeriodoMatricula "1" -- "0..*" Cobranca
+Matricula ..> TipoMatricula
+Matricula ..> StatusMatricula
+Disciplina ..> StatusDisciplina
+Aluno ..> SistemaCobrancas : notifica >
+SistemaCobrancas ..> Cobranca : gera >
+AuthService ..> Usuario : cria >
+@enduml

@@ -1,0 +1,54 @@
+@startuml caso-de-uso
+!pragma layout smetana
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam usecaseBackgroundColor #EAF1FB
+skinparam usecaseBorderColor #1F4E8C
+skinparam actorBorderColor #1F4E8C
+
+actor "Usuário" as Usuario
+actor "Aluno" as Aluno
+actor "Professor" as Professor
+actor "Secretaria" as Secretaria
+actor "Sistema de\nCobranças" as Cobrancas <<sistema externo>>
+
+Aluno -up-|> Usuario
+Professor -up-|> Usuario
+Secretaria -up-|> Usuario
+
+rectangle "Sistema de Matrículas" {
+  usecase "UC01 Efetuar login" as UC01
+  usecase "UC02 Matricular-se em disciplina\n(4 obrigatórias + 2 optativas)" as UC02
+  usecase "UC03 Cancelar matrícula" as UC03
+  usecase "UC04 Consultar matrículas\ne cobranças" as UC04
+  usecase "UC05 Notificar cobrança" as UC05
+  usecase "UC06 Consultar alunos\nmatriculados na disciplina" as UC06
+  usecase "UC07 Manter cursos" as UC07
+  usecase "UC08 Gerar currículo\ndo semestre" as UC08
+  usecase "UC09 Manter disciplinas" as UC09
+  usecase "UC10 Manter alunos\ne professores" as UC10
+  usecase "UC11 Manter período\nde matrículas" as UC11
+  usecase "UC12 Encerrar período\n(ativar/cancelar disciplinas)" as UC12
+  usecase "Verificar período\naberto" as VP
+}
+
+Usuario --> UC01
+Aluno --> UC02
+Aluno --> UC03
+Aluno --> UC04
+Professor --> UC06
+Secretaria --> UC07
+Secretaria --> UC08
+Secretaria --> UC09
+Secretaria --> UC10
+Secretaria --> UC11
+Secretaria --> UC12
+
+UC02 ..> VP : <<include>>
+UC03 ..> VP : <<include>>
+UC02 ..> UC05 : <<include>>
+UC03 ..> UC05 : <<include>>
+UC12 ..> UC05 : <<include>>
+UC05 --> Cobrancas
+@enduml

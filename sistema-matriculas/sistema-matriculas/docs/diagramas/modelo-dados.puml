@@ -1,0 +1,79 @@
+@startuml modelo-dados
+!pragma layout smetana
+skinparam shadowing false
+hide circle
+skinparam linetype ortho
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #1F4E8C
+skinparam classHeaderBackgroundColor #EAF1FB
+
+entity "auth.users" as users {
+  * id : uuid <<PK>>
+  --
+  email
+  encrypted_password
+}
+entity profiles {
+  * id : uuid <<PK, FK>>
+  --
+  nome, email
+  tipo (ALUNO|PROFESSOR|SECRETARIA)
+  matricula <<UQ>>
+  curso_id <<FK>>
+}
+entity cursos {
+  * id : bigint <<PK>>
+  --
+  nome <<UQ>>
+  creditos
+}
+entity periodos_matricula {
+  * id : bigint <<PK>>
+  --
+  semestre <<UQ>>
+  data_inicio, data_fim
+  encerrado
+}
+entity curriculos {
+  * id : bigint <<PK>>
+  --
+  curso_id <<FK>>
+  periodo_id <<FK>>
+}
+entity disciplinas {
+  * id : bigint <<PK>>
+  --
+  curriculo_id <<FK>>
+  professor_id <<FK>>
+  codigo, nome, creditos, valor
+  status (ABERTA|ATIVA|CANCELADA)
+}
+entity matriculas {
+  * id : bigint <<PK>>
+  --
+  aluno_id <<FK>>
+  disciplina_id <<FK>>
+  tipo (OBRIGATORIA|OPTATIVA)
+  status (ATIVA|CANCELADA)
+  created_at, cancelada_em
+}
+entity cobrancas {
+  * id : bigint <<PK>>
+  --
+  aluno_id <<FK>>
+  periodo_id <<FK>>
+  qtd_disciplinas, valor_total
+  notificado_em
+}
+
+users ||--|| profiles
+cursos ||--o{ profiles
+cursos ||--o{ curriculos
+periodos_matricula ||--o{ curriculos
+curriculos ||--o{ disciplinas
+profiles |o--o{ disciplinas : professor
+profiles ||--o{ matriculas : aluno
+disciplinas ||--o{ matriculas
+profiles ||--o{ cobrancas
+periodos_matricula ||--o{ cobrancas
+@enduml
